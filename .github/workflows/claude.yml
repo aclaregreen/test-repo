@@ -47,7 +47,7 @@ jobs:
 
             1. Create a branch named claude/request-${{ inputs.requestId }}-${{ github.run_id }}.
             2. Make the changes, commit them and push the branch.
-            3. Open a pull request against main with `gh pr create`, summarizing what you changed and why.
+            3. Open a draft pull request against main with `gh pr create --draft`, summarizing what you changed and why.
 
             If the plan is too vague to implement or doesn't match this codebase,
             make no changes and explain why.
