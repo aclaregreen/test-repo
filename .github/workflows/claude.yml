@@ -36,12 +36,36 @@ jobs:
         with:
           fetch-depth: 1
 
+      # Started by the "Send to Claude" button in ECRA
+      - name: Implement plan and open PR
+        if: github.event_name == 'workflow_dispatch'
+        uses: anthropics/claude-code-action@v1
+        with:
+          claude_code_oauth_token: ${{ secrets.CLAUDE_CODE_OAUTH_TOKEN }}
+          prompt: |
+            Implement the plan below for improvement request ${{ inputs.requestId }}.
+
+            1. Create a branch named claude/request-${{ inputs.requestId }}-${{ github.run_id }}.
+            2. Make the changes, commit them and push the branch.
+            3. Open a pull request against main with `gh pr create`, summarizing what you changed and why.
+
+            If the plan is too vague to implement or doesn't match this codebase,
+            make no changes and explain why.
+
+            Plan (JSON):
+            ${{ inputs.plan }}
+          claude_args: |
+            --allowedTools "Read,Edit,Write,Glob,Grep,Bash(git:*),Bash(gh pr create:*)"
+          # Testing only: prints Claude's full output in the run log. Remove before using on a real repo.
+          show_full_output: true
+
+      # Started by an @claude comment. Don't set a prompt here, it turns off the normal comment replies
       - name: Run Claude Code
+        if: github.event_name != 'workflow_dispatch'
         id: claude
         uses: anthropics/claude-code-action@v1
         with:
           claude_code_oauth_token: ${{ secrets.CLAUDE_CODE_OAUTH_TOKEN }}
-          prompt: ${{ inputs.plan }}
 
           # or swap for the line below and use api key instead of pro/max account token
           # anthropic_api_key: ${{ secrets.ANTHROPIC_API_KEY }}
