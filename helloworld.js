@@ -1,4 +1,4 @@
-const nums = [80, 90, 100];
+const nums = [80, 90, 100, 70, 85, 95];
 
 function averageScore(nums) {
   if (nums.length === 0) {
