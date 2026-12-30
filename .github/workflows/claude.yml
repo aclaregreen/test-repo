@@ -5,18 +5,24 @@ on:
     types: [created]
   pull_request_review_comment:
     types: [created]
-  issues:
-    types: [labeled]
   pull_request_review:
     types: [submitted]
+  workflow_dispatch:
+    inputs:
+      requestId:
+        required: true
+        type: string
+      plan:
+        required: true
+        type: string
 
 jobs:
   claude:
     if: |
+      (github.event_name == 'workflow_dispatch') ||
       (github.event_name == 'issue_comment' && contains(github.event.comment.body, '@claude')) ||
       (github.event_name == 'pull_request_review_comment' && contains(github.event.comment.body, '@claude')) ||
-      (github.event_name == 'pull_request_review' && contains(github.event.review.body, '@claude')) ||
-      (github.event_name == 'issues' && github.event.label.name == 'claude')
+      (github.event_name == 'pull_request_review' && contains(github.event.review.body, '@claude'))
     runs-on: ubuntu-latest
     permissions:
       contents: write
@@ -35,6 +41,11 @@ jobs:
         uses: anthropics/claude-code-action@v1
         with:
           claude_code_oauth_token: ${{ secrets.CLAUDE_CODE_OAUTH_TOKEN }}
+          prompt: ${{ inputs.plan }}
+
+          # or swap for the line below and use api key instead of pro/max account token
+          # anthropic_api_key: ${{ secrets.ANTHROPIC_API_KEY }}
+
           # Optional: Customize the trigger phrase (default: @claude)
           # trigger_phrase: "/claude"
 
